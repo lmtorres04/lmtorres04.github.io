@@ -1,0 +1,10 @@
+/* Custom CSS 1: Team MFSL colors on top of the Bootstrap theme */
+.bg-primary { background-color: #0B2A3C !important; }
+.text-primary { color: #0F7C86 !important; }
+a { color: #0F7C86; }
+a:hover { color: #FF7B5C; }
+body { background-color: #F4E7D1; color: #0B2A3C; }
+h1, h2, h3 { color: #0B2A3C; }
+.subheading { color: #FF7B5C; }
+.social-icon { background-color: #0B2A3C !important; }
+.social-icon:hover { background-color: #6FD3C4 !important; }

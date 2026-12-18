@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2A3C">
+<title>Sideout — Team MFSL scorekeeper</title>
+<link rel="icon" href="images/teammfsl-logo.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0B2A3C; --ink2:#123a52; --ink3:#1a4a66; --cream:#F4E7D1; --lime:#6FD3C4; --coral:#FF7B5C; --muted:#9fb3bf; --line:rgba(244,231,209,.16);
+          --display:"Big Shoulders Display", Impact, sans-serif; --body:"Inter Tight", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--ink); color: var(--cream); font-family: var(--body); -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: var(--lime); }
+  .screen { display: none; min-height: 100%; }
+  .screen.on { display: block; }
+  .display { font-family: var(--display); font-weight: 900; text-transform: uppercase; line-height: .9; }
+  .eyebrow { font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+
+  /* ---------- Setup ---------- */
+  .wrap { max-width: 880px; margin: 0 auto; padding: 24px 20px 60px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+  .top a { text-decoration: none; font-weight: 600; font-size: .9rem; }
+  h1.logo { font-size: clamp(4rem, 16vw, 8rem); margin: 0 0 6px; }
+  h1.logo span { color: var(--lime); }
+  .sub { color: var(--muted); max-width: 52ch; margin: 0 0 28px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .team-box { background: var(--ink2); border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
+  .team-box.a { border-top: 4px solid var(--lime); }
+  .team-box.b { border-top: 4px solid var(--coral); }
+  label { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 10px 0 4px; }
+  input[type=text] { width: 100%; background: var(--ink); border: 1px solid var(--line); border-radius: 12px; color: var(--cream); padding: 12px 14px; font: inherit; font-size: 1rem; }
+  input[type=text]:focus { outline: 2px solid var(--lime); border-color: transparent; }
+  .opts { margin-top: 18px; background: var(--ink2); border: 1px solid var(--line); border-radius: 20px; padding: 18px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .seg button { background: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; font-weight: 600; font-size: .9rem; }
+  .seg button.sel { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+  .check { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: .95rem; }
+  .check input { width: 20px; height: 20px; accent-color: var(--lime); }
+  .cta { display: block; width: 100%; margin-top: 22px; background: var(--lime); color: var(--ink); border: 0; border-radius: 999px; padding: 18px; font-weight: 800; font-size: 1.1rem; letter-spacing: .04em; }
+  .cta:hover { filter: brightness(1.05); }
+  .resume { margin-top: 12px; background: transparent; border: 1px dashed var(--lime); color: var(--lime); }
+  .history { margin-top: 40px; }
+  .history h2 { font-size: 2.2rem; margin: 0 0 12px; }
+  .hist-item { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .hist-item .sets { font-family: var(--display); font-weight: 900; font-size: 1.4rem; letter-spacing: .02em; }
+  .hist-item .meta { color: var(--muted); font-size: .85rem; }
+  .hist-item .w { color: var(--lime); font-weight: 700; }
+  .x { background: none; border: 1px solid var(--line); border-radius: 999px; width: 34px; height: 34px; color: var(--muted); }
+  .x:hover { color: var(--coral); border-color: var(--coral); }
+  .empty { color: var(--muted); }
+  .rules { margin-top: 30px; color: var(--muted); font-size: .9rem; }
+  .rules summary { cursor: pointer; color: var(--cream); font-weight: 600; }
+
+  /* ---------- Live ---------- */
+  #live { height: 100vh; height: 100dvh; display: none; flex-direction: column; }
+  #live.on { display: flex; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); }
+  .bar .info { font-size: .85rem; color: var(--muted); }
+  .bar .info b { color: var(--cream); }
+  .bar .tools { display: flex; gap: 8px; }
+  .chip { background: var(--ink2); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: .85rem; }
+  .chip:hover { border-color: var(--cream); }
+  .chip:disabled { opacity: .35; cursor: default; }
+  .court { flex: 1; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+  .court.flip { direction: rtl; }
+  .court.flip > * { direction: ltr; }
+  .side { position: relative; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; border: 0; background: var(--ink); text-align: left; user-select: none; overflow: hidden; }
+  .side + .side { border-left: 1px solid var(--line); }
+  .court.flip .side + .side { border-left: 0; border-right: 1px solid var(--line); }
+  .side:active { background: var(--ink2); }
+  .side .tname { font-family: var(--display); font-weight: 900; font-size: clamp(1.6rem, 4vw, 2.6rem); text-transform: uppercase; line-height: 1; }
+  .side.a .tname { color: var(--lime); }
+  .side.b .tname { color: var(--coral); }
+  .players { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+  .players span { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); }
+  .players span.serving { color: var(--cream); }
+  .players span.serving::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 4px rgba(111,211,196,.25); }
+  .side.b .players span.serving::before { background: var(--coral); box-shadow: 0 0 0 4px rgba(255,123,92,.25); }
+  .score { font-family: var(--display); font-weight: 900; font-size: clamp(8rem, 30vw, 22rem); line-height: .8; text-align: center; font-variant-numeric: tabular-nums; }
+  .score.bump { animation: bump .35s ease; }
+  @keyframes bump { 40% { transform: scale(1.08); } }
+  .side-foot { display: flex; justify-content: space-between; align-items: center; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); }
+  .side.a .dots i.won { background: var(--lime); border-color: var(--lime); }
+  .side.b .dots i.won { background: var(--coral); border-color: var(--coral); }
+  .to-btn { background: var(--ink2); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-weight: 600; font-size: .8rem; }
+  .to-btn:disabled { opacity: .35; }
+  .serve-flag { position: absolute; top: 16px; right: 16px; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); background: var(--lime); border-radius: 999px; padding: 4px 10px; font-weight: 700; display: none; }
+  .side.b .serve-flag { background: var(--coral); }
+  .side.has-serve .serve-flag { display: block; }
+
+  .how { display: none; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); overflow-x: auto; align-items: center; }
+  .how.on { display: flex; }
+  .how .lbl { font-size: .75rem; color: var(--muted); white-space: nowrap; letter-spacing: .1em; text-transform: uppercase; }
+  .how .chip { white-space: nowrap; }
+  .momentum { height: 56px; border-top: 1px solid var(--line); padding: 6px 14px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .momentum svg { width: 100%; height: 100%; display: block; }
+
+  /* ---------- Overlay alerts ---------- */
+  .alert { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; background: var(--lime); color: var(--ink); }
+  .alert.on { display: flex; animation: pop .3s ease; }
+  .alert.coral { background: var(--coral); }
+  .alert .big { font-family: var(--display); font-weight: 900; font-size: clamp(4rem, 18vw, 12rem); line-height: .85; text-transform: uppercase; }
+  .alert p { font-weight: 600; font-size: 1.1rem; margin: 14px 0 0; }
+  .alert .timer { font-family: var(--display); font-weight: 900; font-size: clamp(6rem, 30vw, 16rem); line-height: .9; font-variant-numeric: tabular-nums; }
+  .alert button { margin-top: 24px; background: var(--ink); color: var(--cream); border: 0; border-radius: 999px; padding: 14px 26px; font-weight: 700; }
+  @keyframes pop { from { opacity: 0; transform: scale(1.04); } }
+
+  /* ---------- Modal (who serves) ---------- */
+  .modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; background: rgba(11,42,60,.88); padding: 20px; }
+  .modal.on { display: flex; }
+  .modal .box { background: var(--ink2); border: 1px solid var(--line); border-radius: 24px; padding: 24px; width: min(460px, 100%); }
+  .modal h3 { font-family: var(--display); font-weight: 900; font-size: 2.4rem; text-transform: uppercase; margin: 0 0 6px; }
+  .modal .choices { display: grid; gap: 10px; margin-top: 16px; }
+  .modal .choices button { background: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: left; font-weight: 600; }
+  .modal .choices button:hover { border-color: var(--lime); }
+
+  /* ---------- Summary ---------- */
+  .result { font-size: clamp(3.5rem, 14vw, 8rem); margin: 10px 0 6px; }
+  .set-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 26px; }
+  .set-pill { background: var(--ink2); border: 1px solid var(--line); border-radius: 16px; padding: 12px 18px; }
+  .set-pill .s { font-family: var(--display); font-weight: 900; font-size: 2rem; }
+  table.stats { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  table.stats th, table.stats td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  table.stats th:first-child, table.stats td:first-child { text-align: left; }
+  table.stats th { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .sum-chart { margin-top: 26px; background: var(--ink2); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
+  .sum-chart svg { width: 100%; height: 120px; display: block; }
+  .row-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+  .row-btns .cta { width: auto; flex: 1; margin: 0; }
+  .ghost { background: transparent; color: var(--cream); border: 1px solid var(--line); }
+
+  @media (max-width: 640px) and (orientation: portrait) {
+    .court { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    .court.flip { direction: ltr; }
+    .court.flip .side.b { order: -1; }
+    .side + .side, .court.flip .side + .side { border-left: 0; border-right: 0; border-top: 1px solid var(--line); }
+    .score { font-size: clamp(6rem, 26vh, 12rem); }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+
+<!-- ================= SETUP ================= -->
+<section class="screen on" id="setup">
+  <div class="wrap">
+    <div class="top">
+      <a href="scratch.html">← Team MFSL</a>
+      <a href="index.html">Main site ↗</a>
+    </div>
+    <h1 class="logo display">Bowza<span>Score</span></h1>
+    <p class="sub">A scorekeeper for beach volleyball. Tap a side to score. It tracks the server, calls side switches and technical timeouts, runs your timeout clock and saves every match on this device.</p>
+
+    <button class="cta resume" id="resumeBtn" type="button" hidden>Resume match in progress →</button>
+
+    <div class="grid2" style="margin-top:14px">
+      <div class="team-box a">
+        <label for="aName">Team A</label><input type="text" id="aName" placeholder="Team MF" maxlength="22" value="Team MFSL">
+        <label for="a1">Player 1</label><input type="text" id="a1" placeholder="Lucas" maxlength="16">
+        <label for="a2">Player 2</label><input type="text" id="a2" placeholder="Cooper" maxlength="16">
+      </div>
+      <div class="team-box b">
+        <label for="bName">Team B</label><input type="text" id="bName" placeholder="Opponents" maxlength="22">
+        <label for="b1">Player 1</label><input type="text" id="b1" placeholder="Player 1" maxlength="16">
+        <label for="b2">Player 2</label><input type="text" id="b2" placeholder="Player 2" maxlength="16">
+      </div>
+    </div>
+
+    <div class="opts">
+      <label>Format</label>
+      <div class="seg" id="formatSeg">
+        <button type="button" data-v="bo3" class="sel">Best of 3 (21·21·15)</button>
+        <button type="button" data-v="one21">1 set to 21</button>
+        <button type="button" data-v="one28">1 set to 28</button>
+        <button type="button" data-v="one15">1 set to 15</button>
+        <button type="button" data-v="one25">1 set to 25</button>
+      </div>
+      <label class="check"><input type="checkbox" id="optTTO" checked> Technical timeout at 21 total points (FIVB, sets to 21)</label>
+      <label class="check"><input type="checkbox" id="optFlip" checked> Flip the screen when teams switch sides</label>
+      <label class="check"><input type="checkbox" id="optCap"> Point cap (no win-by-2 past the target + 4)</label>
+    </div>
+
+    <button class="cta" id="startBtn" type="button">Start match</button>
+
+    <div class="history">
+      <h2 class="display">Match history</h2>
+      <div id="histList"></div>
+    </div>
+
+    <details class="rules">
+      <summary>How it works</summary>
+      <p>Sets to 21 switch sides every 7 points, sets to 15 every 5, sets to 28 every 7. Every set is won by 2 unless you turn on the point cap. In beach, partners alternate serving each time their team wins the serve back, and Sideout follows that order for you. After each point you can tag how it was won (kill, ace, block or opponent error) to build stats. Shortcuts on a keyboard: ← and → score, U undoes.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================= LIVE ================= -->
+<section id="live">
+  <div class="bar">
+    <div class="info" id="setInfo"></div>
+    <div class="tools">
+      <button class="chip" id="undoBtn" type="button">↶ Undo</button>
+      <button class="chip" id="swapBtn" type="button" title="Swap screen sides">⇄</button>
+      <button class="chip" id="endBtn" type="button">End</button>
+    </div>
+  </div>
+  <div class="court" id="court">
+    <button class="side a" id="sideA" type="button" aria-label="Point to team A">
+      <span class="serve-flag">Serve</span>
+      <div><div class="tname" id="tA"></div><div class="players" id="pA"></div></div>
+      <div class="score" id="sA">0</div>
+      <div class="side-foot"><div class="dots" id="dA"></div><span class="to-btn" role="button" tabindex="0" id="toA">Timeout</span></div>
+    </button>
+    <button class="side b" id="sideB" type="button" aria-label="Point to team B">
+      <span class="serve-flag">Serve</span>
+      <div><div class="tname" id="tB"></div><div class="players" id="pB"></div></div>
+      <div class="score" id="sB">0</div>
+      <div class="side-foot"><div class="dots" id="dB"></div><span class="to-btn" role="button" tabindex="0" id="toB">Timeout</span></div>
+    </button>
+  </div>
+  <div class="how" id="how"></div>
+  <div class="momentum" title="Momentum: above the line, Team A leads"><svg id="mom" viewBox="0 0 100 40" preserveAspectRatio="none"></svg></div>
+</section>
+
+<!-- ================= SUMMARY ================= -->
+<section class="screen" id="summary">
+  <div class="wrap">
+    <div class="top"><span class="eyebrow">Final</span><a href="index.html">Main site ↗</a></div>
+    <h1 class="display result" id="resTitle"></h1>
+    <div class="set-row" id="resSets"></div>
+    <p class="eyebrow">Stats from tagged points</p>
+    <table class="stats" id="resStats"></table>
+    <div class="sum-chart"><p class="eyebrow" style="margin:0 0 8px">Momentum by set</p><div id="resCharts"></div></div>
+    <div class="row-btns">
+      <button class="cta" id="rematchBtn" type="button">Rematch</button>
+      <button class="cta ghost" id="newBtn" type="button">New match</button>
+      <button class="cta ghost" id="shareBtn" type="button">Copy result</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OVERLAYS ================= -->
+<div class="alert" id="alert"><div class="big" id="alertBig"></div><p id="alertTxt"></p><div class="timer" id="alertTimer"></div><button type="button" id="alertBtn">Continue</button></div>
+<div class="modal" id="serveModal"><div class="box"><p class="eyebrow" id="serveSet"></p><h3>Who serves first?</h3><div class="choices" id="serveChoices"></div></div></div>
+
+<script>
+(() => {
+  // ================= Storage (wrapped: storage can be blocked) =================
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ================= State =================
+  let S = null;            // live match
+  let undoStack = [];
+  let format = "bo3";
+  let howTimer = null, toInterval = null, wakeLock = null;
+
+  const FORMATS = {
+    bo3:   { sets: 3, target: (i) => (i < 2 ? 21 : 15) },
+    one21: { sets: 1, target: () => 21 },
+    one28: { sets: 1, target: () => 28 },
+    one15: { sets: 1, target: () => 15 },
+    one25: { sets: 1, target: () => 25 }
+  };
+  const target = () => FORMATS[S.cfg.format].target(S.cur);
+  const switchEvery = () => (target() === 15 ? 5 : 7);
+  const setsToWin = () => Math.ceil(FORMATS[S.cfg.format].sets / 2);
+  const other = (t) => (t === "a" ? "b" : "a");
+  const set = () => S.sets[S.cur];
+
+  function newMatch(cfg) {
+    S = { cfg, sets: [], cur: -1, flipped: false, done: false, winner: null, started: Date.now() };
+    startSet();
+  }
+  function startSet() {
+    S.cur++;
+    S.sets.push({ a: 0, b: 0, log: [], to: { a: false, b: false }, serve: null, idx: { a: 0, b: 0 }, served: { a: false, b: false }, firstServe: null });
+    askServe();
+  }
+
+  // ================= Serving (beach rotation) =================
+  function askServe() {
+    const box = $("serveChoices");
+    $("serveSet").textContent = "Set " + (S.cur + 1);
+    box.innerHTML = "";
+    ["a", "b"].forEach((t) => [0, 1].forEach((i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.innerHTML = `${esc(S.cfg[t].p[i])} <span style="color:var(--muted)">· ${esc(S.cfg[t].name)}</span>`;
+      b.onclick = () => {
+        const st = set();
+        st.serve = t; st.firstServe = t; st.idx[t] = i; st.served[t] = true;
+        // partner order for the other team is chosen the first time they win serve
+        $("serveModal").classList.remove("on");
+        save(); render();
+      };
+      box.appendChild(b);
+    }));
+    $("serveModal").classList.add("on");
+  }
+  const server = () => { const st = set(); return st.serve ? S.cfg[st.serve].p[st.idx[st.serve]] : ""; };
+
+  // ================= Scoring =================
+  function point(t) {
+    if (!S || S.done || !set().serve || $("alert").classList.contains("on")) return;
+    snapshot();
+    const st = set();
+    const servedBy = server();
+    st[t]++;
+    if (st.serve !== t) {               // sideout: team t wins the serve
+      if (st.served[t]) st.idx[t] = 1 - st.idx[t]; // partners alternate
+      else st.served[t] = true;          // first time this team serves this set: player 1 (or whoever served first)
+      st.serve = t;
+    }
+    st.log.push({ t, a: st.a, b: st.b, how: null, by: null, srv: servedBy });
+    bump(t);
+    showHow(t, servedBy);
+    checkSet(t);
+    save(); render();
+  }
+
+  function checkSet(t) {
+    const st = set(), tg = target(), sc = st[t], op = st[other(t)];
+    const capped = S.cfg.cap && sc >= tg + 4;
+    if ((sc >= tg && sc - op >= 2) || (capped && sc > op)) {
+      st.winner = t;
+      const won = S.sets.filter((x) => x.winner === t).length;
+      if (won >= setsToWin()) { S.done = true; S.winner = t; finishMatch(); return; }
+      flash(`Set ${S.cur + 1}`, `${S.cfg[t].name} win it ${st[t]}–${st[other(t)]}`, t === "b", () => startSet());
+      return;
+    }
+    const total = st.a + st.b;
+    const isSwitch = total % switchEvery() === 0;
+    if (isSwitch && S.cfg.flip) S.flipped = !S.flipped;
+    if (S.cfg.tto && tg === 21 && total === 21) {
+      timeoutClock("Technical timeout", 30, false, isSwitch ? `Then switch sides · ${st.a}–${st.b}` : "");
+      vibrate([120, 80, 120]);
+    } else if (isSwitch) {
+      flash("Switch", `Change sides · ${st.a}–${st.b}`, false);
+      vibrate([120, 80, 120]);
+    }
+  }
+
+  function snapshot() { undoStack.push(JSON.stringify(S)); if (undoStack.length > 200) undoStack.shift(); }
+  function undo() {
+    if (!undoStack.length) return;
+    S = JSON.parse(undoStack.pop());
+    hideHow(); save(); render();
+  }
+
+  // ================= How was it won? (stats tagging) =================
+  function showHow(t, servedBy) {
+    const how = $("how"), p = S.cfg[t].p;
+    const tags = [["kill", p[0]], ["kill", p[1]], ["block", p[0]], ["block", p[1]], ["err", null]];
+    if (servedBy && S.cfg[t].p.includes(servedBy)) tags.splice(4, 0, ["ace", servedBy]);
+    how.innerHTML = `<span class="lbl">${esc(S.cfg[t].name)} point:</span>` + tags.map(([k, who], i) =>
+      `<button class="chip" type="button" data-i="${i}">${{ kill: "Kill", block: "Block", ace: "Ace", err: "Opp. error" }[k]}${who ? " · " + esc(who) : ""}</button>`).join("");
+    how.querySelectorAll("button").forEach((b) => b.onclick = () => {
+      const [k, who] = tags[+b.dataset.i];
+      const last = set().log[set().log.length - 1];
+      if (last) { last.how = k; last.by = who; }
+      save(); hideHow();
+    });
+    how.classList.add("on");
+    clearTimeout(howTimer);
+    howTimer = setTimeout(hideHow, 5000);
+  }
+  function hideHow() { $("how").classList.remove("on"); }
+
+  // ================= Timeouts / alerts =================
+  function useTimeout(t) {
+    const st = set();
+    if (!S || S.done || st.to[t]) return;
+    snapshot(); st.to[t] = true; save(); render();
+    timeoutClock(`${S.cfg[t].name} timeout`, 30, t === "b");
+  }
+  function timeoutClock(title, secs, coral, txt) {
+    let left = secs;
+    flash(title, txt || "", coral, null, true);
+    $("alertTimer").textContent = left;
+    clearInterval(toInterval);
+    toInterval = setInterval(() => {
+      left--; $("alertTimer").textContent = Math.max(0, left);
+      if (left === 10) vibrate(150);
+      if (left <= 0) { clearInterval(toInterval); vibrate([200, 100, 200]); closeAlert(); }
+    }, 1000);
+  }
+  let alertCb = null, alertAuto = null;
+  function flash(big, txt, coral, cb, timer) {
+    const al = $("alert");
+    $("alertBig").textContent = big; $("alertTxt").textContent = txt;
+    $("alertTimer").textContent = ""; $("alertTimer").style.display = timer ? "block" : "none";
+    al.classList.toggle("coral", !!coral);
+    al.classList.add("on");
+    alertCb = cb || null;
+    clearTimeout(alertAuto);
+    if (!timer && !cb) alertAuto = setTimeout(closeAlert, 2600);
+  }
+  function closeAlert() {
+    clearInterval(toInterval); clearTimeout(alertAuto);
+    $("alert").classList.remove("on");
+    const cb = alertCb; alertCb = null;
+    if (cb) cb();
+    render();
+  }
+  const vibrate = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+
+  // ================= Render =================
+  function render() {
+    if (!S) return;
+    const st = set();
+    $("setInfo").innerHTML = `<b>Set ${S.cur + 1}</b> · to ${target()} · next switch at ${nextSwitch()}`;
+    $("court").classList.toggle("flip", S.flipped);
+    ["a", "b"].forEach((t) => {
+      const T = t.toUpperCase();
+      $("t" + T).textContent = S.cfg[t].name;
+      $("s" + T).textContent = st[t];
+      $("p" + T).innerHTML = S.cfg[t].p.map((n, i) =>
+        `<span class="${st.serve === t && st.idx[t] === i ? "serving" : ""}">${esc(n)}</span>`).join("");
+      $("side" + T).classList.toggle("has-serve", st.serve === t);
+      const won = S.sets.filter((x) => x.winner === t).length;
+      $("d" + T).innerHTML = Array.from({ length: setsToWin() }, (_, i) => `<i class="${i < won ? "won" : ""}"></i>`).join("");
+      const tb = $("to" + T);
+      tb.textContent = st.to[t] ? "Timeout used" : "Timeout";
+      tb.setAttribute("aria-disabled", st.to[t]);
+      tb.style.opacity = st.to[t] ? .35 : 1;
+    });
+    $("undoBtn").disabled = !undoStack.length;
+    drawMomentum($("mom"), st.log, 100, 40);
+  }
+  function nextSwitch() {
+    const st = set(), e = switchEvery(), total = st.a + st.b;
+    return (Math.floor(total / e) + 1) * e + " total";
+  }
+  function bump(t) {
+    const el = $("s" + t.toUpperCase());
+    el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+  }
+  function drawMomentum(svg, log, w, h) {
+    if (!log.length) { svg.innerHTML = `<line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="rgba(244,231,209,.25)" stroke-width=".5"/>`; return; }
+    const diffs = [0, ...log.map((l) => l.a - l.b)];
+    const m = Math.max(3, ...diffs.map(Math.abs));
+    const pts = diffs.map((d, i) => `${(i / Math.max(1, diffs.length - 1)) * w},${h / 2 - (d / m) * (h / 2 - 2)}`).join(" ");
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.innerHTML = `<line x1="0" y1="${h / 2}" x2="${w}" y2="${h / 2}" stroke="rgba(244,231,209,.25)" stroke-width=".5"/>
+      <polyline points="${pts}" fill="none" stroke="#6FD3C4" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  }
+
+  // ================= Finish / summary =================
+  function finishMatch() {
+    const t = S.winner;
+    const rec = {
+      id: Date.now(), date: new Date().toISOString(),
+      a: S.cfg.a.name, b: S.cfg.b.name, winner: S.cfg[t].name,
+      sets: S.sets.map((x) => [x.a, x.b])
+    };
+    const hist = store.get("sideout.history", []);
+    hist.unshift(rec); store.set("sideout.history", hist.slice(0, 50));
+    store.del("sideout.live");
+    releaseWake();
+    showSummary();
+  }
+
+  function showSummary() {
+    show("summary");
+    const t = S.winner;
+    $("resTitle").innerHTML = `${esc(S.cfg[t].name)} <span style="color:${t === "a" ? "var(--lime)" : "var(--coral)"}">win</span>`;
+    $("resSets").innerHTML = S.sets.map((x, i) =>
+      `<div class="set-pill"><div class="eyebrow">Set ${i + 1}</div><div class="s">${x.a}–${x.b}</div></div>`).join("");
+
+    // stats per player
+    const rows = [];
+    ["a", "b"].forEach((tm) => S.cfg[tm].p.forEach((name) => {
+      const r = { name, team: tm, kill: 0, ace: 0, block: 0 };
+      S.sets.forEach((x) => x.log.forEach((l) => { if (l.t === tm && l.by === name && r[l.how] !== undefined) r[l.how]++; }));
+      r.total = r.kill + r.ace + r.block;
+      rows.push(r);
+    }));
+    const errs = { a: 0, b: 0 };
+    S.sets.forEach((x) => x.log.forEach((l) => { if (l.how === "err") errs[l.t]++; }));
+    $("resStats").innerHTML = `<tr><th>Player</th><th>Kills</th><th>Aces</th><th>Blocks</th><th>Total</th></tr>` +
+      rows.map((r) => `<tr><td><span style="color:${r.team === "a" ? "var(--lime)" : "var(--coral)"}">●</span> ${esc(r.name)}</td><td>${r.kill}</td><td>${r.ace}</td><td>${r.block}</td><td><b>${r.total}</b></td></tr>`).join("") +
+      `<tr><td style="color:var(--muted)">Points from opponent errors</td><td colspan="4">${esc(S.cfg.a.name)} ${errs.a} · ${esc(S.cfg.b.name)} ${errs.b}</td></tr>`;
+
+    $("resCharts").innerHTML = S.sets.map((x, i) => `<p class="eyebrow" style="margin:10px 0 4px">Set ${i + 1}</p><svg data-i="${i}" preserveAspectRatio="none"></svg>`).join("");
+    $("resCharts").querySelectorAll("svg").forEach((svg) => drawMomentum(svg, S.sets[+svg.dataset.i].log, 300, 120));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const hist = store.get("sideout.history", []);
+    const el = $("histList");
+    if (!hist.length) { el.innerHTML = `<p class="empty">No matches yet. Your finished matches will show up here.</p>`; return; }
+    el.innerHTML = hist.map((h) => `
+      <div class="hist-item">
+        <div><div class="sets">${h.sets.map((s) => s.join("–")).join(" · ")}</div>
+        <div class="meta">${esc(h.a)} vs ${esc(h.b)} · <span class="w">${esc(h.winner)} won</span> · ${new Date(h.date).toLocaleDateString()}</div></div>
+        <span></span>
+        <button class="x" type="button" data-id="${h.id}" aria-label="Delete match">×</button>
+      </div>`).join("");
+    el.querySelectorAll(".x").forEach((b) => b.onclick = () => {
+      store.set("sideout.history", store.get("sideout.history", []).filter((h) => h.id !== +b.dataset.id));
+      renderHistory();
+    });
+  }
+
+  // ================= Screens, persistence, wake lock =================
+  function show(id) {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.remove("on"));
+    $("live").classList.remove("on");
+    $(id).classList.add("on");
+    window.scrollTo(0, 0);
+  }
+  function save() { if (S && !S.done) store.set("sideout.live", S); }
+  async function keepAwake() {
+    try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {}
+  }
+  function releaseWake() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("live").classList.contains("on")) keepAwake(); });
+
+  function readCfg() {
+    const v = (id, d) => $(id).value.trim() || d;
+    return {
+      format,
+      tto: $("optTTO").checked, flip: $("optFlip").checked, cap: $("optCap").checked,
+      a: { name: v("aName", "Team A"), p: [v("a1", "A1"), v("a2", "A2")] },
+      b: { name: v("bName", "Team B"), p: [v("b1", "B1"), v("b2", "B2")] }
+    };
+  }
+  function goLive() { undoStack = []; show("live"); keepAwake(); render(); }
+
+  // ================= Wire up =================
+  $("formatSeg").querySelectorAll("button").forEach((b) => b.onclick = () => {
+    $("formatSeg").querySelectorAll("button").forEach((x) => x.classList.remove("sel"));
+    b.classList.add("sel"); format = b.dataset.v;
+    $("optTTO").disabled = !(format === "bo3" || format === "one21");
+  });
+  $("startBtn").onclick = () => { const cfg = readCfg(); newMatch(cfg); goLive(); };
+  $("resumeBtn").onclick = () => {
+    S = store.get("sideout.live", null);
+    if (!S) return;
+    goLive();
+    if (!set().serve) askServe();
+  };
+  $("sideA").onclick = (e) => { if (!e.target.closest(".to-btn")) point("a"); };
+  $("sideB").onclick = (e) => { if (!e.target.closest(".to-btn")) point("b"); };
+  $("toA").onclick = (e) => { e.stopPropagation(); useTimeout("a"); };
+  $("toB").onclick = (e) => { e.stopPropagation(); useTimeout("b"); };
+  $("undoBtn").onclick = undo;
+  $("swapBtn").onclick = () => { S.flipped = !S.flipped; save(); render(); };
+  $("endBtn").onclick = () => {
+    if (!confirmEnd()) return;
+    store.del("sideout.live"); releaseWake(); S = null; show("setup"); refreshSetup();
+  };
+  function confirmEnd() {
+    // simple two-tap confirm (no browser dialogs)
+    const b = $("endBtn");
+    if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "End"; return true; }
+    b.dataset.armed = "1"; b.textContent = "Tap again";
+    setTimeout(() => { delete b.dataset.armed; b.textContent = "End"; }, 2500);
+    return false;
+  }
+  $("alertBtn").onclick = closeAlert;
+  $("rematchBtn").onclick = () => { const cfg = S.cfg; newMatch(cfg); goLive(); };
+  $("newBtn").onclick = () => { S = null; show("setup"); refreshSetup(); };
+  $("shareBtn").onclick = async () => {
+    const txt = `${S.cfg.a.name} vs ${S.cfg.b.name}: ${S.sets.map((x) => x.a + "-" + x.b).join(", ")} (${S.cfg[S.winner].name} win) — via Sideout`;
+    try { await navigator.clipboard.writeText(txt); $("shareBtn").textContent = "Copied ✓"; }
+    catch (e) { $("shareBtn").textContent = "Copy failed"; }
+    setTimeout(() => ($("shareBtn").textContent = "Copy result"), 2000);
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (!$("live").classList.contains("on")) return;
+    if ($("alert").classList.contains("on")) { if (e.key === "Enter" || e.key === " ") closeAlert(); return; }
+    const left = S.flipped ? "b" : "a", right = S.flipped ? "a" : "b";
+    if (e.key === "ArrowLeft") point(left);
+    else if (e.key === "ArrowRight") point(right);
+    else if (e.key.toLowerCase() === "u") undo();
+  });
+
+  function refreshSetup() {
+    $("resumeBtn").hidden = !store.get("sideout.live", null);
+    renderHistory();
+  }
+  refreshSetup();
+})();
+</script>
+</body>
+</html>
