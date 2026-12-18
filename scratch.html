@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team MF Salt Lake</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/scratch.css">
+    <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body id="top">
+
+    <!-- Top navigation bar -->
+    <div class="topbar">
+        <a class="brand" href="#top">TEAM MFSL</a>
+        <div class="nav">
+            <a href="#crew">Crew</a>
+            <a href="#weekend">Weekend</a>
+            <a href="#watch">Watch</a>
+            <a href="index.html">Main site</a>
+            <a href="app.html">App</a>
+        </div>
+    </div>
+
+    <!-- Big title area -->
+    <div class="hero">
+        <img class="logo" src="images/teammfsl-logo.png" alt="Team MF Salt Lake logo">
+        <p class="kicker">Salt Lake City · Beach &amp; grass volleyball</p>
+        <h1>Team MF<br><span>Salt Lake</span></h1>
+        <p class="intro">A group of friends from all over the Salt Lake area who load up the car and chase beach and grass tournaments together. You hate to see us coming.</p>
+    </div>
+
+    <div class="container">
+
+        <!-- Roster -->
+        <div class="card" id="crew">
+            <h2>The crew</h2>
+            <ul class="roster">
+                <li><strong>Carson</strong> "The Bowza": captain</li>
+                <li><strong>Rylin</strong> "Rysky": Airbnb booker</li>
+                <li><strong>Nick</strong>: media</li>
+                <li><strong>Elle</strong> "Bowzelle": butter sets</li>
+                <li><strong>Tanner</strong>: hype man, idea machine</li>
+                <li><strong>Lucas</strong> "Bowzuca": the Brazilian</li>
+                <li><strong>Lori</strong> "Lorbowzky": team mom</li>
+                <li><strong>Savannah</strong> "Sav": the newbie</li>
+            </ul>
+        </div>
+
+        <!-- Ordered list with nested unordered lists -->
+        <div class="card dark" id="weekend">
+            <h2>A tournament weekend</h2>
+            <ol>
+                <li>Friday: hit the road
+                    <ul>
+                        <li>Rylin books the Airbnb</li>
+                        <li>Tanner runs the playlist</li>
+                    </ul>
+                </li>
+                <li>Saturday: pool play
+                    <ul>
+                        <li>First serve at 8 AM</li>
+                        <li>Nick films the best rallies</li>
+                    </ul>
+                </li>
+                <li>Sunday: bracket
+                    <ul>
+                        <li>Win or lose, good time either way</li>
+                        <li>Drive home and plan the next one</li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <!-- YouTube video -->
+        <div class="card" id="watch">
+            <h2>Watch</h2>
+            <p>What we're chasing: the best beach volleyball rallies of all time.</p>
+            <div class="video-box">
+                <iframe src="https://www.youtube.com/embed/csWmwDCUM_c" title="Best beach volleyball rallies" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <!-- Tableau -->
+        <div class="card" id="data">
+            <h2>The data</h2>
+            <p>Live results and stats for AVP and FIVB players. Pick a player and explore.</p>
+            <div class="viz-box">
+                <tableau-viz src="https://public.tableau.com/views/AVPFIVBPlayerInteractiveResultsandStats/Dashboard3" toolbar="bottom" hide-tabs></tableau-viz>
+            </div>
+        </div>
+
+        <!-- Link to web app -->
+        <div class="card dark">
+            <h2>Our app</h2>
+            <p>Keep score at tournaments with the app we built.</p>
+            <a class="button" href="app.html">Open the app →</a>
+        </div>
+
+                <!-- Skyball: back-to-top button -->
+        <a id="skyball" class="skyball" href="#top" aria-label="Back to top">
+            <span class="label">Skyball</span>
+            <span class="ball-icon">🏐</span>
+        </a>
+    </div>
+
+    <div class="footer">
+        <p>Team MF Salt Lake · <a href="index.html">Main site</a></p>
+    </div>
+    <script>
+        const sky = document.getElementById("skyball");
+
+        sky.addEventListener("click", function (event) {
+            event.preventDefault();
+            if (sky.classList.contains("is-ball")) return; // already flying
+
+            // 1. Turn into a volleyball
+            sky.classList.add("is-ball");
+
+            setTimeout(function () {
+                // 2. Shoot up (stays on screen) and scroll the page to the top
+                const rise = -(window.innerHeight - 140);
+                sky.style.setProperty("--rise", rise + "px");
+                sky.classList.add("up");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+
+                // 3. When the page reaches the top, fall back down
+                const start = Date.now();
+                const wait = setInterval(function () {
+                    const atTop = window.scrollY < 2 && Date.now() - start > 900;
+                    if (atTop || Date.now() - start > 2500) {
+                        clearInterval(wait);
+                        sky.classList.add("falling");
+                        sky.classList.remove("up");
+
+                        // 4. Land, bounce, turn back into the button
+                        setTimeout(function () {
+                            sky.classList.remove("falling");
+                            sky.classList.add("landed");
+                            setTimeout(function () {
+                                sky.classList.remove("landed", "is-ball");
+                            }, 300);
+                        }, 600);
+                    }
+                }, 50);
+            }, 250);
+        });
+    </script>
+</body>
+</html>
